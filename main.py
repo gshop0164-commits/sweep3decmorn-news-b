@@ -14,6 +14,7 @@
 # researchers published the first 4D "nanovideos" of nanoparticles in
 # liquid in Nature.
 
+import hashlib
 import os
 import struct
 import zlib
@@ -300,9 +301,12 @@ def main():
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     data = encode_png()
+    # Deterministic output: identical bytes on every run, so the digest
+    # lets a reviewer confirm two runs produced the same image.
+    digest = hashlib.sha256(data).hexdigest()[:16]
     with open(os.path.join(out_dir, "entry.png"), "wb") as f:
         f.write(data)
-    print(f"wrote entry.png: {len(data)} bytes, {W}x{H}")
+    print(f"wrote entry.png: {len(data)} bytes, {W}x{H}, sha256:{digest}")
 
 
 if __name__ == "__main__":
